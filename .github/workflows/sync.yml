@@ -1,0 +1,29 @@
+name: Sync Docker Images
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Pull and push redis
+        run: |
+          docker pull redis:7-alpine
+          docker tag redis:7-alpine ghcr.io/tzlikang/redis:7-alpine
+          docker push ghcr.io/tzlikang/redis:7-alpine
+
+      - name: Pull and push minio
+        run: |
+          docker pull minio/minio
+          docker tag minio/minio ghcr.io/tzlikang/minio:latest
+          docker push ghcr.io/tzlikang/minio:latest
+
+      - name: Pull and push qdrant
+        run: |
+          docker pull qdrant/qdrant
+          docker tag qdrant/qdrant ghcr.io/tzlikang/qdrant:latest
+          docker push ghcr.io/tzlikang/qdrant:latest
